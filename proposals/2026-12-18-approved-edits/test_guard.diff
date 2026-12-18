@@ -1,0 +1,102 @@
+--- .claude/harness/tests/test_guard.py	2026-12-18 09:55:36
++++ proposals/2026-12-18-approved-edits/test_guard.py	2026-12-18 09:58:14
+@@ -9,6 +9,7 @@
+ import os
+ import sys
+ import tempfile
++import time
+ import unittest
+ from pathlib import Path
+ from unittest import mock
+@@ -282,7 +283,91 @@
+ 
+     def test_sources_not_stale(self):
+         self.assertEqual(g.stale_sources(ROOT), [])
++
++
++class ApprovedEdits(unittest.TestCase):
++    """An approved edit to an ask-mode file (CLAUDE.md) doesn't block Stop; anything else still does."""
++
++    def project(self, d):
++        root = Path(d)
++        (root / "docs/01-product").mkdir(parents=True)
++        (root / "Conversation").mkdir()
++        (root / "Conversation/s1.txt").write_text("call\n")
++        (root / "CLAUDE.md").write_text("# brief\n")
++        (root / ".claude/harness").mkdir(parents=True)
++        g.write_lock(root)
++        return root
++
++    def start(self, sid, at):
++        (g.session_dir(sid) / "start").write_text(str(at))
++        for f in g.session_dir(sid).glob("*"):
++            if f.name != "start":
++                f.unlink()
++
++    def post(self, sid, root, mode="default"):
++        return g.handle_hook({"hook_event_name": "PostToolUse", "tool_name": "Edit", "session_id": sid, "cwd": str(root),
++                              "permission_mode": mode, "tool_input": {"file_path": str(root / "CLAUDE.md")}})
+ 
++    def stop(self, sid, root):
++        return g.handle_hook({"hook_event_name": "Stop", "session_id": sid, "cwd": str(root), "stop_hook_active": False})
+ 
++    def test_approved_edit_passes_until_changed_again(self):
++        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"DABBA_HARNESS_UNLOCK": "", "DABBA_DOCS_UNLOCK": ""}):
++            root, sid = self.project(d), "selftest-approved"
++            self.start(sid, time.time() - 5)
++            (root / "CLAUDE.md").write_text("# brief\nnew line\n")
++            out = self.post(sid, root)
++            self.assertIn("APPROVED-EDIT", out["hookSpecificOutput"]["additionalContext"])
++            out = self.stop(sid, root)
++            self.assertNotEqual((out or {}).get("decision"), "block")
++            self.assertIn("approval", out["systemMessage"])
++            self.assertIsNone(self.stop(sid, root))                  # the note is shown once
++            (root / "CLAUDE.md").write_text("# brief\nchanged again, not approved\n")
++            self.assertEqual(self.stop(sid, root)["decision"], "block")
++
++    def test_no_approval_without_a_prompt(self):
++        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"DABBA_HARNESS_UNLOCK": "", "DABBA_DOCS_UNLOCK": ""}):
++            for mode in sorted(g.NO_PROMPT_MODES):
++                with self.subTest(mode=mode):
++                    root, sid = self.project(Path(d) / mode), f"selftest-noprompt-{mode}"
++                    self.start(sid, time.time() - 5)
++                    (root / "CLAUDE.md").write_text("# brief\nedit\n")
++                    self.assertIsNone(self.post(sid, root, mode))
++                    self.assertEqual(self.stop(sid, root)["decision"], "block")
++
++    def test_deny_zones_are_never_approved(self):
++        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"DABBA_HARNESS_UNLOCK": "", "DABBA_DOCS_UNLOCK": ""}):
++            root, sid = self.project(d), "selftest-denyzone"
++            self.start(sid, time.time() - 5)
++            (root / "Conversation/s1.txt").write_text("edited\n")
++            self.assertIsNone(g.handle_hook({"hook_event_name": "PostToolUse", "tool_name": "Write", "session_id": sid,
++                                             "cwd": str(root), "permission_mode": "default",
++                                             "tool_input": {"file_path": str(root / "Conversation/s1.txt")}}))
++            self.assertEqual(self.stop(sid, root)["decision"], "block")
++
++    def test_change_before_session_does_not_block(self):
++        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"DABBA_HARNESS_UNLOCK": "", "DABBA_DOCS_UNLOCK": ""}):
++            root, sid = self.project(d), "selftest-earlier"
++            f = root / "Conversation/s1.txt"
++            f.write_text("exported by the user\n")
++            os.utime(f, (time.time() - 3600, time.time() - 3600))
++            self.start(sid, time.time() - 5)
++            out = self.stop(sid, root)
++            self.assertNotEqual((out or {}).get("decision"), "block")
++            self.assertIn("before this session", out["systemMessage"])
++            (root / "Conversation/s1.txt").unlink()                   # a deletion has no mtime: still blocks
++            self.assertEqual(self.stop(sid, root)["decision"], "block")
++
++    def test_removing_a_cited_sentence_is_flagged(self):
++        quote = "When code lands, add the real commands to this file."
++        out = g.handle_hook({"hook_event_name": "PreToolUse", "tool_name": "Edit", "session_id": "selftest", "cwd": str(ROOT),
++                             "tool_input": {"file_path": str(ROOT / "CLAUDE.md"), "old_string": quote, "new_string": "Add commands."}})
++        self.assertEqual(decision(out), "ask")
++        self.assertIn("SOURCE-CITED", out["hookSpecificOutput"]["permissionDecisionReason"])
++        out = g.handle_hook({"hook_event_name": "PreToolUse", "tool_name": "Edit", "session_id": "selftest", "cwd": str(ROOT),
++                             "tool_input": {"file_path": str(ROOT / "CLAUDE.md"), "old_string": "# CLAUDE.md", "new_string": "# CLAUDE.md "}})
++        self.assertNotIn("SOURCE-CITED", out["hookSpecificOutput"]["permissionDecisionReason"])
++
++
+ if __name__ == "__main__":
+     unittest.main(verbosity=1)

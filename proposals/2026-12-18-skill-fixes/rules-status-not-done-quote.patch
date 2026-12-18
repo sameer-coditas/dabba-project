@@ -1,0 +1,11 @@
+--- .claude/harness/rules.json
++++ .claude/harness/rules.json
+@@ -45,7 +45,7 @@
+   "process_sources": {
+     "ID-PERMANENT": {"doc": "CLAUDE.md", "quote": "Requirement and screen IDs are permanent. Add new ones; never renumber."},
+     "ADR-IMMUTABLE": {"doc": "docs/05-adr/README.md", "quote": "They are short and immutable. To change a decision, add a new ADR that **supersedes** the old one."},
+-    "STATUS-NOT-DONE": {"doc": "CLAUDE.md", "quote": "finished work goes to `in-review`, never to `done`"},
++    "STATUS-NOT-DONE": {"doc": "CLAUDE.md", "quote": "finished work goes to `in-review` only with passing tests and a passing standards check, otherwise `blocked`; never `done`"},
+     "MIGRATION-EDIT-EXISTING": {"doc": "docs/04-engineering/release-strategy.md", "quote": "expand → migrate → contract across separate releases"},
+     "GIT-BRANCH-NAME": {"doc": "docs/04-engineering/branching-strategy.md", "quote": "`feat/<issue>-short-slug`, `fix/<issue>-…`, `chore/…`, `docs/…`, `hotfix/<issue>-…`"},
+     "GIT-NO-MAIN": {"doc": "docs/04-engineering/branching-strategy.md", "quote": "no direct push, no force-push"},

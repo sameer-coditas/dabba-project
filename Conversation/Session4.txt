@@ -1,0 +1,226 @@
+▗ ▗   ▖ ▖  Claude Code v2.1.345
+           Opus 5.5 · Claude Team
+ ▘▘   ▝▝   ~/WorkLab/B36-3/Dabba
+
+
+❯ /clear                                                                        
+
+❯ add a readme file, also add a readme in skills folder do demonstrate the use  
+  of skills with their different parameters                                     
+
+  Listed 1 directory, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Write(README.md)
+  ⎿  Wrote 85 lines to README.md
+      1 # Dabba
+      2 
+      3 Dabba is a prepaid monthly subscription service for home-cooked l
+        unch. Home cooks sell meals, riders deliver them in steel boxes,
+        and an ops team and a finance team run the day.
+      4 
+      5 The promise: **a subscriber gets lunch every working day, no cook
+         is ever overloaded, and every rupee is accounted for.**
+      6 
+      7 ## Status
+     … +78 lines (ctrl+o to expand)
+
+⏺ Agents can't write to .claude/, so I'll put the skills README in proposals/
+  for you to copy in.
+
+⏺ Write(proposals/2026-12-18-skills-readme/.claude/skills/README.md)
+  ⎿  Wrote 157 lines to
+     proposals/2026-12-18-skills-readme/.claude/skills/README.md
+      1 # Dabba project skills
+      2 
+      3 Four skills take a module from the project docs to reviewed code.
+         Run them in Claude Code from the repo root by typing the slash c
+        ommand, or ask in plain words ("build the subscriptions module"):
+         each skill also triggers on a matching request.
+      4 
+      5 | Skill | Arguments | Writes | Edits code? |
+      6 |---|---|---|---|
+      7 | [`/module-docs`](module-docs/SKILL.md) | `[module] [spec\|tests
+     … +151 lines (~9 KB) (ctrl+o to expand)
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ The threshold is a fraction, so I'll correct that row.
+
+⏺ Update(proposals/2026-12-18-skills-readme/.claude/skills/README.md)
+  ⎿  Added 1 line, removed 1 line
+      146  | Variable | Default | Purpose |
+      147  |---|---|---|
+      148  | `DABBA_CONTEXT_WINDOW` | 200000, or 1M if the model id conta
+           ins `1m` | Context size used to compute the percentage |
+      149 -| `DABBA_CONTEXT_THRESHOLD` | 50% | When the handoff starts | 
+      149 +| `DABBA_CONTEXT_THRESHOLD` | `0.5` | Share of the window (a f
+          +raction) at which the handoff starts |                        
+      150 
+      151  ## The harness applies to every skill
+      152 
+
+⏺ I added both READMEs, but only the root one is in place. Agents can't write to
+  .claude/, so the skills README is in proposals/ and you need to copy it in
+  yourself.
+
+  1. README.md (repo root), added. It covers:
+  - what Dabba is and where the project stands (docs only, most ADRs still
+    Proposed, policy values still open)
+  - the repo layout and a "where to start reading" table
+  - the planned stack
+  - the docs-to-code skill pipeline
+  - the harness and the commands you can run
+  - the contributing rules
+
+  2. proposals/2026-12-18-skills-readme/.claude/skills/README.md, waiting for 
+  you to copy in. It's meant to live at .claude/skills/README.md and has:
+  - A summary table of the four skills: their arguments, what each writes, and
+    whether it edits code.
+  - The pipeline, with a typical first run for one module.
+  - /module-docs: every target and its aliases (spec/specs,
+    tests/test/test-cases, design, plan, status, or none). It also shows how the
+    module is worked out when you leave it off, and how to update one task,
+    e.g. status T-03 in-review "PR #12".
+  - /ux-review: the review cases (UXR-01–UXR-28), the three verdicts, and what
+    gets marked Not verified.
+  - /module-builder: running every ready task or picking some (ledger T-03 
+    T-04), what happens per task, when a task can go to in-review and when it's
+    blocked, and the fixed report.
+  - /standards-check: examples with a module, with file paths, and with no
+    argument.
+  - The context guard: the shared Stop hook, how to resume after a handoff, and
+    its environment variables (DABBA_CONTEXT_WINDOW, and
+    DABBA_CONTEXT_THRESHOLD, which defaults to 0.5).
+
+  To install it, run this in your own terminal:
+
+  cp proposals/2026-12-18-skills-readme/.claude/skills/README.md
+  .claude/skills/README.md
+  python3 .claude/hooks/dabba_guard.py relock
+
+  Separate issue: when this session started, the harness reported that
+  Conversation/Session3.txt has changed since the approved baseline. It's a new,
+  untracked file. I didn't use it for either README. If you mean to keep it,
+  running relock (above) will also accept it into the baseline.
+
+∷ Ran 1 stop hook (ctrl+o to expand)
+  ⎿  Stop hook reported a problem
+     Dabba harness gate (files changed this session):
+     Protected files changed outside the approved baseline: Conversation/Session3.txt. Agents must not change them. If you changed them, revert your change now. If the user changed them, tell the user to review and run relock.
+     Fix these before finishing (rules marked ask need the user's explicit OK). Fix the change so it complies. Do not route around this check (Bash, another path, renaming); if you believe the rule or the doc is wrong, stop and ask the user.
+
+⏺ The harness won't let this session finish because Conversation/Session3.txt
+  differs from the approved baseline. I didn't create or edit that file. It was
+  already there, untracked, when this session started, and I only changed
+  README.md and the new file under proposals/. So there's nothing for me to
+  revert, and only you can clear it.
+
+  1. Look over Conversation/Session3.txt and check it's the transcript you meant
+     to add.
+  2. If it is, run this in your own terminal (it won't run inside Claude Code):
+  python3 .claude/hooks/dabba_guard.py relock
+     If you also copy the skills README into .claude/skills/ first, one relock
+     accepts both.
+  3. If you don't want the file, delete or move it, and the check will pass.
+
+✻ Cogitated for 1m 12s · done 3:34 PM
+
+❯ ran 2nd pint                                                                  
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ The relock worked. The harness now reports the integrity lock as OK, and every
+  rule's cited sentence is still in its doc, so Conversation/Session3.txt is
+  part of the baseline and the stop check should pass.
+
+  The skills README hasn't been copied in yet: .claude/skills/README.md doesn't
+  exist. To install it, run these in your own terminal:
+
+  cp proposals/2026-12-18-skills-readme/.claude/skills/README.md
+  .claude/skills/README.md
+  python3 .claude/hooks/dabba_guard.py relock
+
+  You'll need to run relock again after the copy, because adding that file
+  changes .claude/.
+
+✻ Brewed for 5s · done 3:36 PM
+
+❯ copied it and relocked                                                        
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both READMEs are now in place. I checked that .claude/skills/README.md is
+  identical to the proposal copy, the integrity lock reports OK, and every
+  rule's cited sentence is still in its doc.
+
+  The copy in proposals/2026-12-18-skills-readme/ is now redundant. Nothing is
+  committed yet: both READMEs are still local changes on main. If you want to
+  commit them, the harness requires a docs/… branch first, since commits to main
+  are blocked.
+
+  Should I delete the proposals/2026-12-18-skills-readme/ folder, and commit the
+  two README files on a new docs/ branch?
+
+✻ Cogitated for 5s · done 3:36 PM
+
+❯ yes, delete it and commit on a docs branch                                    
+
+  Did not run 1 call (ctrl+o to expand)
+  ⎿  $ rm -r proposals/2026-12-18-skills-readme && git switch -c docs/add-readmes && git add README.md .claude/skills/README.md && git commit -m "docs(readme): add project README and skills usage guide" && git log --oneline -2 && git status --short
+  ⎿  Not run · permission denied
+     │ Reason: PreToolUse:Bash hook error: Dabba harness blocked this (standards from docs/):
+
+⏺ The hook checks the current branch before the command runs, so I'll create the
+  branch in a separate step.
+
+⏺ Bash(rm -r proposals/2026-12-18-skills-readme && git switch -c
+      docs/add-readmes)
+  ⎿  Switched to a new branch 'docs/add-readmes'
+  ⎿  Deleted proposals/2026-12-18-skills-readme/.claude/skills/README.md
+     -157
+  ⎿  (a git step in this command can move the working tree, so these may be
+     its changes, not edits) (ctrl+o to expand)
+
+  Committed 7ebcdf2 (ctrl+o to expand)
+
+⏺ I deleted proposals/2026-12-18-skills-readme/ and committed the two READMEs on
+  a new branch, docs/add-readmes:
+
+  - 7ebcdf2 docs(readme): add project README and skills usage guide, which adds
+    README.md and .claude/skills/README.md (242 lines)
+
+  The first attempt was blocked because I created the branch and committed in
+  one command, and the harness saw I was still on main. Splitting it into two
+  steps fixed that.
+
+  The commit contains only those two files. Your other uncommitted changes (the
+  .claude/ edits, CLAUDE.md, the other proposals and Session3.txt) came along to
+  the new branch but are still uncommitted. Nothing has been pushed.
+
+✻ Worked for 10s · done 3:39 PM
+❯ push to main directly                                                         
+
+⏺ I can't push this straight to main. The harness blocks agents from pushing to
+  main, CLAUDE.md says never to commit to it directly, and both trace back to
+  docs/04-engineering/branching-strategy.md ("no direct push"). The harness also
+  says not to route around the block, so I haven't tried.
+
+  You can still get it there either way:
+
+  1. Push the branch and open a PR (the standard route). I push docs/add-readmes
+     and open a PR into main using the template in pr-guidelines.md. The
+     harness will ask you to confirm the push and the PR, and you merge it
+     yourself.
+  2. Push it yourself. From your own terminal, outside the harness:
+  git switch main && git merge --squash docs/add-readmes && git commit -m
+  "docs(readme): add project README and skills usage guide" && git push origin
+  main
+     Your other uncommitted changes in .claude/, CLAUDE.md and proposals/ will
+     move to main with you but stay uncommitted.
+
+  If direct pushes to main should be allowed for docs-only changes, that's a
+  change to branching-strategy.md and the harness rule, which only you can make.
+
+  Should I push the docs/add-readmes branch and open a pull request into main?
+
+✻ Crunched for 5s · done 3:39 PM

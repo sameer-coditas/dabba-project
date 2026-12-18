@@ -228,13 +228,15 @@ class BashHook(unittest.TestCase):
         self.assertEqual(self.bash("gh pr merge 12 --squash"), "deny")
         self.assertEqual(self.bash("git checkout -b my-branch"), "deny")
         self.assertIsNone(self.bash("git checkout -b feat/12-skip-day"))
-        self.assertEqual(self.bash("git commit -m 'added stuff'"), "deny")
-        self.assertEqual(self.bash("git commit -m 'feat(subscriptions): skip a day'"), "deny")
-        self.assertIsNone(self.bash("git commit -m 'feat(subscriptions): skip a day before cutoff (C-05)'"))
-        self.assertIsNone(self.bash("git commit -m 'chore(repo): add editorconfig'"))
-        heredoc = "git commit -m \"$(cat <<'EOF'\nfeat(orders): lock at cutoff (F-01)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\""
-        self.assertEqual(self.bash(heredoc), "deny")
-        self.assertEqual(self.bash("git commit --no-verify -m 'fix(api): x (C-01)'"), "deny")
+        # Commit-message checks run outside any git repo, so the project's own branch (main/master) can't affect them.
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.bash("git commit -m 'added stuff'", cwd=d), "deny")
+            self.assertEqual(self.bash("git commit -m 'feat(subscriptions): skip a day'", cwd=d), "deny")
+            self.assertIsNone(self.bash("git commit -m 'feat(subscriptions): skip a day before cutoff (C-05)'", cwd=d))
+            self.assertIsNone(self.bash("git commit -m 'chore(repo): add editorconfig'", cwd=d))
+            heredoc = "git commit -m \"$(cat <<'EOF'\nfeat(orders): lock at cutoff (F-01)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\""
+            self.assertEqual(self.bash(heredoc, cwd=d), "deny")
+            self.assertEqual(self.bash("git commit --no-verify -m 'fix(api): x (C-01)'", cwd=d), "deny")
         self.assertEqual(self.bash("git reset --hard HEAD~1"), "ask")
 
     def test_commit_on_main(self):

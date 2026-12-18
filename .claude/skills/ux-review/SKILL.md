@@ -14,14 +14,14 @@ Reviews what was designed, finds gaps against the spec and design system, and re
 
 ## Inputs
 
-Docs root = the folder containing `01-product/` (look in the working directory, its parents, then `/mnt/user-data/outputs`). Module folder = `<docs-root>/modules/<module>/`.
+Docs root = `$CLAUDE_PROJECT_DIR/docs` (the folder containing `01-product/`). Module folder = `<docs-root>/modules/<module>/`.
 
 Required: `2-design.html`. If it is missing, stop and say to run `/module-docs <module> design` first.
 Read for comparison: `0-specs.md` (screens, requirement IDs, rules), `03-ux/screen-specs.md` (this module's screens), `03-ux/design-system.md` (tokens, status mapping, patterns), `03-ux/ux-flow.md` (flows). If one is missing, mark the cases that depend on it Not verified and say why.
 
 ## Method
 
-1. Run `python3 scripts/inspect_design.py <module folder>/2-design.html` (path relative to this skill's folder). It returns measurements: screens and the states each shows, contrast ratios, tap target sizes, unlabeled controls, hard-coded colours, external requests and more.
+1. Run `python3 "$CLAUDE_PROJECT_DIR/.claude/skills/ux-review/scripts/inspect_design.py" <module folder>/2-design.html`. It returns measurements: screens and the states each shows, contrast ratios, tap target sizes, unlabeled controls, hard-coded colours, external requests and more.
 2. Read `2-design.html` yourself for everything the script cannot judge: whether content matches the screen specs, whether flows are complete, whether messages help, whether allergen information stands out.
 3. Evaluate every case in `references/review-cases.md`. Give each a result with evidence: the screen ID or selector and, where useful, the measured value. Never pass a case without evidence; if you could not check it (for example real rendering or layout at 360 px), mark it Not verified.
 4. If a headless browser is available (Playwright, Chromium), you may render the screens at the surface's width to check layout; if not, say in the report that rendering was not done.

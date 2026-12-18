@@ -6,7 +6,7 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: "python3 \"$CLAUDE_PROJECT_DIR/.claude/skills/module-docs/scripts/context_guard.py\""
+          command: "python3 \"$CLAUDE_PROJECT_DIR/.claude/scripts/context_guard.py\" module-docs"
 ---
 
 # Module Docs
@@ -33,7 +33,7 @@ Running a target means build it if absent, update it if present. There is no sep
 
 ## Where things live
 
-Docs root = the folder that contains `01-product/` (look in the working directory, its parents, then `/mnt/user-data/outputs`). If none is found, ask where the project docs are.
+Docs root = `$CLAUDE_PROJECT_DIR/docs` (the folder containing `01-product/`). If it is missing, ask where the project docs are.
 Module folder = `<docs-root>/modules/<module>/` with `0-specs.md`, `1-test-cases.md`, `2-design.html`, `3-plan.md`, `4-status.md`. The numbers are the dependency order. Create the folder if needed.
 
 ## Sources to collate
@@ -69,4 +69,4 @@ Present the created/updated files, then reply briefly: what changed per file, ne
 
 ## Context guard
 
-A Stop hook (`scripts/context_guard.py`) checks context use after each turn. At 50% or more, finish nothing new: write the handoff into `4-status.md` (status, agent, branch/PR, in-progress work, exact next step, blockers, a log line), then tell the user to start a new session and resume with `/module-docs <module> status`. The status file is the handoff, so a fresh session loses nothing.
+A Stop hook (`.claude/scripts/context_guard.py`) checks context use after each turn. At 50% or more, finish nothing new: write the handoff into `4-status.md` (status, agent, branch/PR, in-progress work, exact next step, blockers, a log line), then tell the user to start a new session and resume with `/module-docs <module> status`. The status file is the handoff, so a fresh session loses nothing.

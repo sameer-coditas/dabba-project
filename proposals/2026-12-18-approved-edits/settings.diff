@@ -1,0 +1,12 @@
+--- .claude/settings.json	2026-12-18 06:44:58
++++ proposals/2026-12-18-approved-edits/settings.json	2026-12-18 09:57:34
+@@ -25,6 +25,9 @@
+       { "matcher": "Bash", "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dabba_guard.py\" hook", "timeout": 30 }] },
+       { "matcher": "mcp__.*", "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dabba_guard.py\" hook", "timeout": 30 }] }
+     ],
++    "PostToolUse": [
++      { "matcher": "Write|Edit|MultiEdit|NotebookEdit", "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dabba_guard.py\" hook", "timeout": 30 }] }
++    ],
+     "Stop": [
+       { "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dabba_guard.py\" hook", "timeout": 60 }] }
+     ],

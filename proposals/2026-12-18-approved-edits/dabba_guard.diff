@@ -1,0 +1,132 @@
+--- .claude/hooks/dabba_guard.py	2026-12-18 06:43:13
++++ proposals/2026-12-18-approved-edits/dabba_guard.py	2026-12-18 09:57:45
+@@ -410,6 +410,63 @@
+         elif norm(quote) not in cache[doc]:
+             out.append(f"{rid}: cited sentence no longer in {doc}: \"{quote}\"")
+     return out
++
++
++def removed_citations(rel: str, old: str, new: str) -> list[str]:
++    """Rule ids whose cited sentence in `rel` this edit removes (so check-sources would go stale)."""
++    cfg = config()
++    items = [(r.id, r.source) for r in cfg.rules] + [(z["id"], z.get("source", {})) for z in cfg.protected] \
++        + list(cfg.process_sources.items())
++    norm = lambda s: re.sub(r"\s+", " ", s).strip()
++    old_n, new_n = norm(old), norm(new)
++    return sorted({rid for rid, s in items
++                   if s.get("doc") == rel and s.get("quote") and norm(s["quote"]) in old_n and norm(s["quote"]) not in new_n})
++
++
++# --------------------------------------------------------------------------- approved edits to ask-mode files
++#
++# A PreToolUse "ask" means the user saw the edit and decided. PostToolUse runs only if the tool actually ran,
++# so a PostToolUse for an ask-mode protected file is the user's approval. Record the file's resulting hash for
++# the session; the Stop gate then accepts that exact content. Any later change (Bash, an editor, another edit
++# that was not approved) gives a different hash and is flagged again. The baseline itself still changes only
++# through `relock`, run by a human.
++
++# Modes in which a hook "ask" is not documented to reach a human (code.claude.com/docs/en/permission-modes).
++# In these an edit is not taken as approval: the old behaviour applies and the user relocks. Default, plan and
++# auto mode are documented to show hook-forced prompts. If you confirm that acceptEdits still prompts for a
++# hook "ask", remove it from this set.
++NO_PROMPT_MODES = {"bypassPermissions", "dontAsk", "acceptEdits"}
++
++
++def _approvals_file(session_id: str) -> Path:
++    return session_dir(session_id) / "approved.json"
++
++
++def load_approvals(session_id: str) -> dict[str, str]:
++    try:
++        data = json.loads(_approvals_file(session_id).read_text(encoding="utf-8"))
++        return {k: v for k, v in data.items() if isinstance(k, str) and isinstance(v, str)}
++    except (OSError, ValueError, AttributeError):
++        return {}
++
++
++def post_write(inp: dict) -> dict | None:
++    ti = inp.get("tool_input") or {}
++    raw = ti.get("file_path") or ti.get("notebook_path")
++    if not raw or inp.get("permission_mode") in NO_PROMPT_MODES:
++        return None
++    path = Path(raw) if os.path.isabs(raw) else Path(inp.get("cwd") or os.getcwd()) / raw
++    root = find_root(path.parent)
++    rel = rel_to(root, path)
++    zone = config().zone_for(rel) if rel else None
++    if not zone or zone.get("mode") != "ask" or unlocked(zone["unlock_env"]) or not path.is_file():
++        return None
++    approvals = load_approvals(inp.get("session_id", ""))
++    approvals[rel] = sha(path)
++    _approvals_file(inp.get("session_id", "")).write_text(json.dumps(approvals, indent=2), encoding="utf-8")
++    return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext":
++            f"[APPROVED-EDIT] {rel}: the user approved this edit; the stop gate accepts this content for the rest of the "
++            f"session. It differs from the baseline until a human runs relock."}}
+ 
+ 
+ # --------------------------------------------------------------------------- hook: PreToolUse (Write/Edit)
+@@ -464,6 +521,14 @@
+             if adr:
+                 deny.append(f"[ADR-IMMUTABLE] {adr}")
+ 
++    # 1b. Edits that remove a sentence a harness rule cites (the rule would go stale)
++    if zone or rel == "CLAUDE.md":
++        cited = removed_citations(rel, old_full, new)
++        if cited:
++            ask.append(f"[SOURCE-CITED] {rel}: this edit removes the sentence that rule(s) {', '.join(cited)} cite. "
++                       f"Keep the sentence, or update the quote in .claude/harness/rules.json (DABBA_HARNESS_UNLOCK=1), "
++                       f"or check-sources and the self-test will fail.")
++
+     # 2. Permanent IDs (docs and module packs; ux-report findings are regenerated each review)
+     if rel.startswith("docs/") and rel.endswith(".md") and not rel.endswith("ux-report.md") and old_full:
+         gone = removed_ids(old_full, new)
+@@ -800,15 +865,38 @@
+             problems.append(format_findings(rel, fs))
+     diff = lock_diff(root)
+     lock_msg = ""
++    approved_note = ""
+     if diff:
+         bad = diff["changed"] + diff["added"] + diff["removed"]
++        approvals = load_approvals(inp.get("session_id", ""))
++        approved = [rel for rel in bad if rel in approvals and (root / rel).is_file() and sha(root / rel) == approvals[rel]]
++        bad = [rel for rel in bad if rel not in approved]
++        if approved:
++            approved_note = ("Changed with your approval this session (not blocking): " + ", ".join(approved)
++                             + ". Review, then run `python3 .claude/hooks/dabba_guard.py relock` in your own terminal.")
++        # Files last modified before this session started can't be this session's doing (the session-start brief
++        # already reported them). Deleted files have no mtime, so they stay blocking.
++        def before_session(rel: str) -> bool:
++            p = root / rel
++            return p.is_file() and p.stat().st_mtime < since - 1
++        earlier = [rel for rel in bad if before_session(rel)]
++        bad = [rel for rel in bad if rel not in earlier]
++        if earlier:
++            approved_note += ((" " if approved_note else "") + "Changed before this session (not blocking): "
++                              + ", ".join(earlier[:20]) + ". Review, then run relock in your own terminal.")
+         any_unlock = any(unlocked(z["unlock_env"]) for z in config().protected)
+         if bad and not any_unlock:
+             lock_msg = ("Protected files changed outside the approved baseline: " + ", ".join(bad[:20])
+                         + ". Agents must not change them. If you changed them, revert your change now. "
+                           "If the user changed them, tell the user to review and run relock.")
+     if not problems and not lock_msg:
+-        return None
++        if not approved_note:
++            return None
++        marker = session_dir(inp.get("session_id", "")) / ("note-" + hashlib.sha256(approved_note.encode()).hexdigest()[:16])
++        if marker.exists():                    # say it once per session, not at every stop
++            return None
++        marker.touch()
++        return {"systemMessage": "Dabba harness: " + approved_note}
+     reason = "Dabba harness gate (files changed this session):\n" + "\n".join(problems)
+     if lock_msg:
+         reason += ("\n" if problems else "") + lock_msg
+@@ -827,6 +915,10 @@
+         if tool.startswith("mcp__"):
+             return pre_mcp(inp)
+         return None
++    if event == "PostToolUse":
++        if tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
++            return post_write(inp)
++        return None
+     if event == "SessionStart":
+         return on_session_start(inp)
+     if event == "SubagentStart":
