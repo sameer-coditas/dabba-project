@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-18T10:06:45+00:00",
+  "generated": "2026-12-18T10:19:38+00:00",
   "note": "Checksums of protected sources. Regenerate only with `dabba_guard.py relock`, run by a human outside Claude Code.",
   "files": {
     ".claude/agents/standards-reviewer.md": "b51d8c76e4714aad593083486a834a53d728cf412e28867c0134d5b90dbef191",
@@ -9,7 +9,6 @@
     ".claude/hooks/dabba_guard.py": "36788d243c38f5a78115472780c76031595767cf4668b271353ab1698f5f37bb",
     ".claude/scripts/context_guard.py": "8c27ab4161b8fff089af9785696531abaefc5e4404470712029e21974140c60f",
     ".claude/settings.json": "d9099ad7a191baa39de1ea58e0ce6cc7b1920bc47f9c3623172b91027acf1ce7",
-    ".claude/skills/README.md": "7a5c452ffd2383e8cc18bac65e43d2940bffd0eb704353d05f6f6e3b6d2fe78a",
     ".claude/skills/module-builder/SKILL.md": "b55a6b7d2b5ad0f3e948886f26732704b8f5f9b4c184bb633e049d6f6cba2dcd",
     ".claude/skills/module-docs/SKILL.md": "43e01dcd437bc7c7a1e4622c5b76161de848997a174c1911737af53abf65c88f",
     ".claude/skills/module-docs/references/design.md": "e7484c1038cf9c3b235cc569b6e6b632b91089b02a6011c49782de5a4709de07",
@@ -25,6 +24,7 @@
     "Conversation/Session1.txt": "d07069e74056279d488646ea7b7a465d84df284acc7ab135b7edaf5aa0d170d3",
     "Conversation/Session2.txt": "232a1b48b83e018a2f9c5a6f8147760948c082f2fee82243f9e0c409f5c28624",
     "Conversation/Session3.txt": "4a2f45c1baac325893095564b8dce4c57cf209fc0fab76ded0802246913ef1c5",
+    "Conversation/Session4.txt": "2f1e91647c94c17751c947be5b36af4a5a9f62dcb25f1ac7f7a5ad1d24ad1be5",
     "docs/01-product/README.md": "b22d04883ac23feba160518e6dd21afce42c4a57894ffbf6f52bd83deb329af8",
     "docs/01-product/principles.md": "c3c51660a475eda2e73896e11af6a15a37bcb1d1cbdd9a95f3760dd60783f60e",
     "docs/01-product/roadmap.md": "13aa177e99f26f41fd4e470450fcf284b6c7d24506028ee315bdfd90838794ba",
