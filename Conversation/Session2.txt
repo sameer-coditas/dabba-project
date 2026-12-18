@@ -1,0 +1,125 @@
+▗ ▗   ▖ ▖  Claude Code v2.1.345
+           Opus 5.5 · Claude Team
+ ▘▘   ▝▝   ~/Downloads/WorkLab/Dabba
+
+
+❯ analyse the project and folders, create a CLAUDE.md that specifically caters  
+  to this project.                                                              
+
+  Listed 1 directory (ctrl+o to expand)
+
+⏺ Docs-only project so far. Let me read the docs.
+
+  Listed 1 directory (ctrl+o to expand)
+
+⏺ Small enough to read fully.
+
+  Listed 2 directories, ran 3 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ Pretty clear picture now. There's no code yet: the project is a full docs set
+  plus three project skills. I'll write the CLAUDE.md to match that.
+
+⏺ Write(CLAUDE.md)
+  ⎿  Wrote 104 lines to CLAUDE.md
+      1 # CLAUDE.md — Dabba
+      2 
+      3 Dabba is a prepaid monthly subscription service for home-cooked l
+        unch. Home cooks sell meals, riders deliver them in steel boxes,
+        and an ops team and a finance team run the day. The promise: **a
+        subscriber gets lunch every working day, no cook is ever overload
+        ed, and every rupee is accounted for.**
+      4 
+      5 ## Current state of the repo
+      6 
+     … +98 lines (ctrl+o to expand)
+
+⏺ I've created /Users/sameerkhan/Downloads/WorkLab/Dabba/CLAUDE.md, based on all
+  of docs/ and the three project skills.
+
+  What I found: the project doesn't have any code yet. It's a complete set of
+  docs (product, architecture, UX, engineering, 11 ADRs) plus three project
+  skills that turn those docs into code: /module-docs, then /ux-review, then
+  /builder. The folder isn't a git repository either.
+
+  What the CLAUDE.md covers:
+  - Current state: there's no code, so it tells Claude not to make up build or
+    test commands. Only ADR-0001 is Accepted; the rest are Proposed. Many policy
+    values are still open, such as the cutoff time, commission and compensation
+    amounts, and these must be configurable, never hard-coded.
+  - Folder map and ID conventions: requirement IDs (C-, K-, F-, D-, O-, P-),
+    screen IDs (C1, K1, R1, O1, F1), and test-case and task IDs. It also flags a
+    trap in the docs: F-01 is a fulfilment requirement, but F1 is a finance
+    screen.
+  - The skill pipeline: how the three skills fit together, and the context guard
+    that stops a session at 50% context use.
+  - Planned stack and layout: the pnpm monorepo, the backend modules and their
+    layering, the portal rules on the frontend, and that there's no Redis.
+  - Ten rules that must never break, taken from the architecture docs:
+    - cook capacity is enforced by the database
+    - money is in integer paise with double-entry bookkeeping and idempotency
+    - order state changes go through a single state machine
+    - order events are append-only
+    - rider offline sync works through an outbox
+    - business dates are in IST
+    - diet safety
+    - ops overrides are audited
+  - Short versions of the engineering docs: coding standards, testing rules, and
+    git and PR rules (trunk-based, Conventional Commits with requirement IDs,
+    two reviewers for risky areas).
+  - When to stop and ask: before changes to money, capacity, auth, destructive
+    migrations or open policy questions.
+  - Rules for editing the docs, including the glossary of words the
+    auto-generated call transcript misheard ("writers" means riders,
+    "permission" means commission, and so on).
+
+  Once code exists, the commands section needs filling in with the real pnpm
+  scripts and docker-compose steps.
+
+✻ Churned for 1m 7s · done 11:53 AM
+
+
+❯ check the builder skills, it's name is conflicting with global builer skill,  
+  we need to change the name and propage this change throughout the project.    
+
+  Listed 2 directories (ctrl+o to expand)
+
+⏺ No other skill or doc mentions builder, apart from CLAUDE.md and the old
+  transcripts in Conversation/. I'll rename it to module-builder, which pairs
+  with module-docs.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I renamed the project skill from builder to module-builder, so it no longer
+  clashes with the global builder skill (the Jira ticket one). The new name
+  pairs with module-docs, which is the stage that feeds it. If you'd prefer a
+  different name, it's an easy change.
+
+  What changed
+  - Skill folder: .claude/skills/builder/ is now .claude/skills/module-builder/.
+  - SKILL.md:
+    - The frontmatter name is now module-builder.
+    - The Stop hook command now points at
+      .claude/skills/module-builder/scripts/context_guard.py.
+    - Every /builder example, the trigger phrase in the description and the
+      heading use the new name.
+    - The agent name the skill writes into 4-status.md is now module-builder.
+  - scripts/context_guard.py: its docstring, temp marker file, handoff message
+    ("run /module-builder <module>") and status message use the new name. The
+    script still compiles.
+  - CLAUDE.md: the skills list, the pipeline step (/module-builder <module> 
+    [T-..]) and the Stop hook note use the new name.
+
+  Left alone on purpose
+  - Conversation/Session1.txt and Session2.txt still say /builder. They are a
+    record of past sessions, so I didn't rewrite them.
+  - createQueryBuilder in .claude/harness/rules.json is a TypeORM API name, not
+    a reference to the skill.
+
+  Nothing else in the project mentions the skill: the module-docs and ux-review
+  skills and the docs/ folder had no references to it. No 4-status.md files
+  exist yet, so no old builder agent entries needed changing.
+
+  Restart Claude Code, or start a new session, so it picks up the new skill
+  name. Then run it as /module-builder <module>.
+
+✻ Cooked for 50s · done 12:10 PM

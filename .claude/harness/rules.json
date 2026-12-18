@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "about": "Dabba harness rules. Every rule cites the doc and the exact sentence it enforces (source.quote). `python3 .claude/hooks/dabba_guard.py check-sources` fails when a quote no longer appears in its doc, so a rule cannot silently outlive the standard it came from. Edit this file only with DABBA_HARNESS_UNLOCK=1, and only after the doc it cites has changed. Severity: block = the write is refused; ask = the user must approve; warn = feedback only.",
+
+  "protected": [
+    {
+      "id": "PROTECT-DOCS",
+      "paths": ["docs/**"],
+      "except": ["docs/modules/**"],
+      "mode": "deny",
+      "unlock_env": "DABBA_DOCS_UNLOCK",
+      "bash_pattern": "(?:^|[\\s'\"=/(])docs(?:/(?!modules(?:/|\\b))|(?=[\\s'\";|&)]|$))",
+      "message": "docs/ is the agreed source of truth and is read-only for agents. Only docs/modules/** (generated module packs) may be written.",
+      "source": {"doc": "CLAUDE.md", "quote": "When the docs and your own preferences disagree, **follow the docs**."}
+    },
+    {
+      "id": "PROTECT-TRANSCRIPTS",
+      "paths": ["Conversation/**"],
+      "mode": "deny",
+      "unlock_env": "DABBA_DOCS_UNLOCK",
+      "bash_pattern": "(?:^|[\\s'\"=/(])Conversation(?:/|(?=[\\s'\";|&)]|$))",
+      "message": "Conversation/ holds source transcripts and is read-only.",
+      "source": {"doc": "docs/01-product/scope.md", "quote": "**Source:** Dabba discovery call."}
+    },
+    {
+      "id": "PROTECT-HARNESS",
+      "paths": [".claude/**"],
+      "mode": "deny",
+      "unlock_env": "DABBA_HARNESS_UNLOCK",
+      "bash_pattern": "(?:^|[\\s'\"=/(])\\.claude(?:/|(?=[\\s'\";|&)]|$))",
+      "message": ".claude/ holds the harness, hooks, agents and skills. Agents may not change or disable it.",
+      "source": {"doc": "CLAUDE.md", "quote": "Everything has been decided in `docs/`."}
+    },
+    {
+      "id": "PROTECT-CLAUDE-MD",
+      "paths": ["CLAUDE.md"],
+      "mode": "ask",
+      "unlock_env": "DABBA_HARNESS_UNLOCK",
+      "bash_pattern": "(?:^|[\\s'\"=/(])CLAUDE\\.md",
+      "message": "CLAUDE.md is the project brief for every agent; the user approves each change.",
+      "source": {"doc": "CLAUDE.md", "quote": "When code lands, add the real commands to this file."}
+    }
+  ],
+
+  "process_sources": {
+    "ID-PERMANENT": {"doc": "CLAUDE.md", "quote": "Requirement and screen IDs are permanent. Add new ones; never renumber."},
+    "ADR-IMMUTABLE": {"doc": "docs/05-adr/README.md", "quote": "They are short and immutable. To change a decision, add a new ADR that **supersedes** the old one."},
+    "STATUS-NOT-DONE": {"doc": "CLAUDE.md", "quote": "finished work goes to `in-review`, never to `done`"},
+    "MIGRATION-EDIT-EXISTING": {"doc": "docs/04-engineering/release-strategy.md", "quote": "expand → migrate → contract across separate releases"},
+    "GIT-BRANCH-NAME": {"doc": "docs/04-engineering/branching-strategy.md", "quote": "`feat/<issue>-short-slug`, `fix/<issue>-…`, `chore/…`, `docs/…`, `hotfix/<issue>-…`"},
+    "GIT-NO-MAIN": {"doc": "docs/04-engineering/branching-strategy.md", "quote": "no direct push, no force-push"},
+    "GIT-COMMIT-FORMAT": {"doc": "docs/04-engineering/pr-guidelines.md", "quote": "**Title:** Conventional Commit style, e.g. `feat(subscriptions): skip a day before cutoff (C-05)`."},
+    "GIT-NO-MERGE": {"doc": "docs/04-engineering/pr-guidelines.md", "quote": "Author merges after approval and green CI."},
+    "GIT-NO-VERIFY-BYPASS": {"doc": "docs/04-engineering/pr-guidelines.md", "quote": "Never merge a red build or an unresolved blocking comment."},
+    "PR-TEMPLATE": {"doc": "docs/04-engineering/pr-guidelines.md", "quote": "## What & why"},
+    "NO-AI-ATTRIBUTION": {"doc": "~/.claude/CLAUDE.md", "quote": "No AI attribution in work output"},
+    "PM-PNPM": {"doc": "docs/05-adr/0003-monorepo.md", "quote": "pnpm workspaces; one CI pipeline with path filters."},
+    "NO-COMMANDS-BEFORE-CODE": {"doc": "CLAUDE.md", "quote": "Don't run `pnpm`, test or lint commands until they do, and don't make up commands."},
+    "TYPEORM-NO-SCHEMA-SYNC": {"doc": "docs/04-engineering/coding-standards.md", "quote": "schema changes **only via migrations** (`synchronize: false` always)"},
+    "DB-APPEND-ONLY": {"doc": "docs/02-architecture/be-architecture.md", "quote": "Entries are immutable; corrections are reversing journals."}
+  },
+
+  "path_sets": {
+    "src_ts": ["apps/**/*.ts", "apps/**/*.tsx", "packages/**/*.ts", "packages/**/*.tsx"],
+    "api_src": ["apps/api/src/**/*.ts"],
+    "web_src": ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
+    "web_css": ["apps/web/src/**/*.css"],
+    "entities": ["apps/api/src/**/entities/**/*.ts", "apps/api/src/**/*.entity.ts"],
+    "migrations": ["apps/api/src/db/migrations/**/*.ts", "apps/api/src/db/migrations/**/*.sql"],
+    "tests": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "**/__tests__/**", "**/test/**", "**/tests/**", "**/e2e/**", "**/fixtures/**", "**/*.stories.tsx"],
+    "money_helpers": ["apps/web/src/shared/lib/money/**", "apps/web/src/shared/lib/money.ts", "apps/api/src/common/money/**", "apps/api/src/common/money.ts", "packages/shared/src/money/**", "packages/shared/src/money.ts"],
+    "time_helpers": ["apps/web/src/shared/lib/time/**", "apps/web/src/shared/lib/time.ts", "apps/api/src/common/time/**", "apps/api/src/common/time.ts", "packages/shared/src/time/**", "packages/shared/src/time.ts"],
+    "policy_defaults": ["**/*policy-defaults*.ts", "**/seeds/**"],
+    "tokens": ["apps/web/src/shared/ui/tokens/**", "apps/web/src/shared/ui/tokens.ts", "apps/web/src/shared/ui/tokens.css", "apps/web/src/**/design-tokens*"]
+  },
+
+  "rules": [
+    {
+      "id": "TS-NO-ANY", "severity": "block",
+      "paths": ["@src_ts"],
+      "pattern": "(?::\\s*any\\b(?![-\\w])|\\bas\\s+any\\b|<\\s*any\\s*[,>]|,\\s*any\\s*>|\\bany\\[\\])",
+      "message": "No `any`. Use `unknown` and narrow it.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "**no `any`** (use `unknown` + narrowing)"}
+    },
+    {
+      "id": "TS-NO-SUPPRESS", "severity": "block", "include_comments": true,
+      "paths": ["@src_ts"],
+      "pattern": "@ts-(?:ignore|nocheck)\\b|eslint-disable[^\\n]*(?:no-explicit-any|no-restricted-imports|no-restricted-syntax)",
+      "message": "Don't silence the type checker or the boundary lint rules; fix the code instead.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "TypeScript `strict`; **no `any`**"}
+    },
+    {
+      "id": "SEC-NO-SECRETS", "severity": "block", "include_comments": true,
+      "paths": ["**"], "exclude": ["docs/**", ".claude/**", "@tests", "**/*.md", "**/.env.example"],
+      "pattern": "-----BEGIN [A-Z ]*PRIVATE KEY-----|(?i:\\b(?:api[_-]?key|secret|client[_-]?secret|password|passwd|auth[_-]?token|access[_-]?key)\\b\\s*[:=]\\s*['\"][^'\"\\s]{12,}['\"])",
+      "message": "Secrets never go in the repo. Read them from the environment (validated with zod at startup).",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "No secrets in the repo."}
+    },
+    {
+      "id": "SEC-NO-ENV-FILES", "severity": "block", "kind": "forbidden_file",
+      "paths": [".env", "**/.env", ".env.*", "**/.env.*"], "exclude": [".env.example", "**/.env.example"],
+      "message": "Real .env files are not written by agents. Use .env.example with placeholder values.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "No secrets in the repo."}
+    },
+    {
+      "id": "PM-PNPM-ONLY", "severity": "block", "kind": "forbidden_file",
+      "paths": ["**/package-lock.json", "package-lock.json", "**/yarn.lock", "yarn.lock", "**/bun.lockb", "bun.lockb"],
+      "message": "The monorepo uses pnpm workspaces; only pnpm-lock.yaml is allowed.",
+      "source": {"doc": "docs/05-adr/0003-monorepo.md", "quote": "pnpm workspaces; one CI pipeline with path filters."}
+    },
+    {
+      "id": "STACK-DEPS", "severity": "block", "kind": "package_json",
+      "paths": ["package.json", "**/package.json"], "exclude": ["**/node_modules/**"],
+      "banned": {
+        "redis": "ADR-0005: no Redis in v1", "ioredis": "ADR-0005: no Redis in v1", "bullmq": "ADR-0005: jobs use pg-boss", "bull": "ADR-0005: jobs use pg-boss", "bee-queue": "ADR-0005: jobs use pg-boss", "agenda": "ADR-0005: jobs use pg-boss", "node-cron": "ADR-0005: cron in the API process is rejected; use pg-boss", "kafkajs": "ADR-0005: no message broker", "amqplib": "ADR-0005: no message broker",
+        "prisma": "ADR-0001: ORM is TypeORM", "@prisma/client": "ADR-0001: ORM is TypeORM", "sequelize": "ADR-0001: ORM is TypeORM", "mongoose": "ADR-0001: database is PostgreSQL", "mongodb": "ADR-0001: database is PostgreSQL", "knex": "ADR-0001: ORM is TypeORM", "drizzle-orm": "ADR-0001: ORM is TypeORM", "mysql": "ADR-0001: database is PostgreSQL", "mysql2": "ADR-0001: database is PostgreSQL",
+        "@nestjs/*": "ADR-0001: backend is Express", "fastify": "ADR-0001: backend is Express", "koa": "ADR-0001: backend is Express", "@hapi/hapi": "ADR-0001: backend is Express",
+        "next": "ADR-0004: one Vite React app", "vue": "ADR-0001: frontend is React", "@angular/*": "ADR-0001: frontend is React", "svelte": "ADR-0001: frontend is React",
+        "socket.io": "ADR-0011: live updates use polling", "socket.io-client": "ADR-0011: live updates use polling", "ws": "ADR-0011: live updates use polling",
+        "redux": "fe-architecture: server state in TanStack Query, client state in Zustand only", "@reduxjs/toolkit": "fe-architecture: Zustand only for auth/UI prefs", "mobx": "fe-architecture: Zustand only for auth/UI prefs", "recoil": "fe-architecture: Zustand only for auth/UI prefs", "jotai": "fe-architecture: Zustand only for auth/UI prefs", "swr": "fe-architecture: server state via TanStack Query",
+        "styled-components": "fe-architecture: Tailwind + Radix only", "@emotion/*": "fe-architecture: Tailwind + Radix only", "@mui/*": "fe-architecture: Tailwind + Radix only", "antd": "fe-architecture: Tailwind + Radix only", "bootstrap": "fe-architecture: Tailwind + Radix only", "@chakra-ui/*": "fe-architecture: Tailwind + Radix only",
+        "formik": "fe-architecture: forms use React Hook Form + zod", "yup": "coding-standards: validation uses zod", "joi": "coding-standards: validation uses zod", "class-validator": "coding-standards: validation uses zod",
+        "winston": "coding-standards: logging uses pino", "bunyan": "coding-standards: logging uses pino", "morgan": "coding-standards: logging uses pino",
+        "decimal.js": "ADR-0006: money is integer paise, never decimals", "big.js": "ADR-0006: money is integer paise, never decimals", "bignumber.js": "ADR-0006: money is integer paise, never decimals"
+      },
+      "message": "Dependency is outside the agreed stack, or its version is not pinned. Pin exact versions (workspace:* is fine). Changing the stack needs a new ADR, so stop and ask the user.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "Dependencies: justify additions in the PR; pin versions; keep updated."}
+    },
+    {
+      "id": "STACK-NO-EXTRA-INFRA", "severity": "block",
+      "paths": ["docker-compose*.yml", "docker-compose*.yaml", "compose*.yml", "compose*.yaml", "**/docker-compose*.yml", "**/docker-compose*.yaml"],
+      "pattern": "(?i)image\\s*:\\s*['\"]?(?:[\\w.-]+/)?(?:redis|valkey|rabbitmq|kafka|cp-kafka|zookeeper|mongo|mysql|mariadb|elasticsearch)\\b",
+      "message": "v1 runs on PostgreSQL only: no Redis, broker or second database.",
+      "source": {"doc": "docs/05-adr/0005-postgres-only-jobs.md", "quote": "No Redis or message broker in v1."}
+    },
+    {
+      "id": "MONEY-INT-COLUMNS", "severity": "block",
+      "paths": ["@entities", "@migrations"],
+      "pattern": "(?i)type\\s*:\\s*['\"](?:decimal|numeric|real|money|double|double precision|float|float4|float8)['\"]|\"?\\w+\"?\\s+(?:decimal|numeric|real|money|double precision|float[48]?)\\b",
+      "unless": "(?i)\\b\\w*(?:lat|lng|lon|latitude|longitude|geo|rating|score|distance)\\w*\\b",
+      "message": "Money is integer paise (integer/bigint columns). Decimal, numeric and float columns are not allowed for money. If the column is not money, name it in the decorator (e.g. `name: 'avg_rating'`).",
+      "source": {"doc": "docs/02-architecture/be-architecture.md", "quote": "Money columns are integer paise."}
+    },
+    {
+      "id": "MONEY-NO-RUPEE-MATH", "severity": "block",
+      "paths": ["@src_ts"], "exclude": ["@tests", "@money_helpers"],
+      "pattern": "(?i)\\b\\w*(?:paise|amount|price|commission|balance|payout|refund|total|fee|rupee)\\w*\\s*[/*]\\s*100(?:\\.0+)?\\b|\\b100(?:\\.0+)?\\s*\\*\\s*\\w*(?:rupee|price|amount)|parseFloat\\([^)]*(?:amount|price|rupee|paise)|\\.toFixed\\(\\s*2\\s*\\)",
+      "message": "Money arithmetic and conversion (paise ↔ ₹, percentages, rounding) happen only in the Money helpers.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "never `number` arithmetic on rupees with decimals"}
+    },
+    {
+      "id": "TIME-HELPERS-ONLY", "severity": "block",
+      "paths": ["@src_ts"], "exclude": ["@tests", "@time_helpers"],
+      "pattern": "toISOString\\(\\)\\s*\\.\\s*(?:slice|substring|substr)\\(\\s*0\\s*,\\s*10\\s*\\)|toISOString\\(\\)\\s*\\.\\s*split\\(\\s*['\"]T['\"]\\s*\\)|['\"]Asia/(?:Kolkata|Calcutta)['\"]|\\.toLocale(?:Date|Time)String\\(|new\\s+Intl\\.DateTimeFormat",
+      "message": "Business dates are IST `date`s and instants are UTC. Derive and format them only through the shared time helpers (a UTC ISO slice gives the wrong service_date after 18:30 UTC).",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "business dates as `date` in IST; use the shared time helpers only"}
+    },
+    {
+      "id": "WEB-MONEY-FORMAT", "severity": "block",
+      "paths": ["@web_src"], "exclude": ["@tests", "@money_helpers"],
+      "pattern": "new\\s+Intl\\.NumberFormat|\\.toLocaleString\\(|['\"`][^'\"`\\n]*₹",
+      "message": "Format money only with shared/lib/money (the Money display component).",
+      "source": {"doc": "docs/02-architecture/fe-architecture.md", "quote": "**Money/time:** only via `shared/lib/money` and `shared/lib/time`; never format manually."}
+    },
+    {
+      "id": "TYPEORM-NO-SYNC", "severity": "block",
+      "paths": ["apps/**/*.ts", "apps/**/*.js", "packages/**/*.ts"],
+      "pattern": "\\b(?:synchronize|dropSchema)\\s*:\\s*true\\b",
+      "message": "Schema changes go only through migrations: `synchronize: false` and no dropSchema.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "schema changes **only via migrations** (`synchronize: false` always)"}
+    },
+    {
+      "id": "TYPEORM-UUID-PK", "severity": "block",
+      "paths": ["@entities"],
+      "pattern": "@PrimaryGeneratedColumn\\(\\s*(?:\\)|['\"](?:increment|identity|rowid)['\"])|@PrimaryColumn\\(\\s*\\{[^}]*type\\s*:\\s*['\"](?:int|integer|bigint|serial|bigserial)['\"]",
+      "message": "Primary keys are UUIDs: `@PrimaryGeneratedColumn('uuid')`.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "UUID primary keys"}
+    },
+    {
+      "id": "API-PARAMETERISED-SQL", "severity": "block",
+      "paths": ["@api_src"],
+      "pattern": "\\.(?:query|where|andWhere|orWhere|having|orderBy|innerJoin|leftJoin|set)\\(\\s*`[^`]*\\$\\{",
+      "message": "Use parameters (`:name` / `$1`), never string interpolation, in SQL.",
+      "source": {"doc": "docs/02-architecture/be-architecture.md", "quote": "parameterised queries (TypeORM)"}
+    },
+    {
+      "id": "LEDGER-IMMUTABLE", "severity": "block",
+      "paths": ["apps/**/*.ts", "apps/**/*.sql", "packages/**/*.ts"],
+      "pattern": "(?i)\\b(?:update|delete\\s+from|truncate(?:\\s+table)?)\\s+\"?(?:ledger_entry|ledger_entries|journal|journals)\"?(?:\\s|$|;|\")|(?i:\\b\\w*(?:ledgerentr(?:y|ies)|ledger_entr(?:y|ies)|journals?)(?:repo|repository)?\\s*\\.\\s*(?:update|delete|remove|softDelete|softRemove|increment|decrement|upsert|restore)\\s*\\()",
+      "message": "Ledger journals and entries are immutable. Post a reversing journal instead of updating or deleting.",
+      "source": {"doc": "docs/02-architecture/be-architecture.md", "quote": "Entries are immutable; corrections are reversing journals."}
+    },
+    {
+      "id": "EVENTS-APPEND-ONLY", "severity": "block",
+      "paths": ["apps/**/*.ts", "apps/**/*.sql", "packages/**/*.ts"],
+      "pattern": "(?i)\\b(?:update|delete\\s+from|truncate(?:\\s+table)?)\\s+\"?(?:order_events?|audit_logs?|audit_entr(?:y|ies)|audit)\"?(?:\\s|$|;|\")|(?i:\\b\\w*(?:orderevents?|order_events?|auditlogs?|audit_logs?|auditentr(?:y|ies))(?:repo|repository)?\\s*\\.\\s*(?:update|delete|remove|softDelete|softRemove|upsert)\\s*\\()",
+      "message": "order_event and audit are append-only. They are the evidence for fault attribution and overrides.",
+      "source": {"doc": "docs/02-architecture/be-architecture.md", "quote": "`order_event` is **append-only**"}
+    },
+    {
+      "id": "ORDER-STATE-MACHINE-ONLY", "severity": "block",
+      "paths": ["@api_src"], "exclude": ["apps/api/src/modules/orders/**", "@tests", "@migrations"],
+      "pattern": "(?i)\\bupdate\\s+\"?meal_orders?\"?\\s+set\\b|(?i:\\b\\w*mealorders?(?:repo|repository)?\\s*\\.\\s*(?:update|save|upsert|increment|insert)\\s*\\()|\\.status\\s*=\\s*(?:Meal)?OrderStatus\\.",
+      "message": "Meal-order state changes only through the OrderStateMachine in orders.service (via the orders module's index.ts), which writes the order_event.",
+      "source": {"doc": "docs/02-architecture/be-architecture.md", "quote": "Transitions are enforced in one `OrderStateMachine` in `orders.service`; every transition writes an `order_event`."}
+    },
+    {
+      "id": "CAPACITY-ATOMIC-RESERVE", "severity": "block", "kind": "file_requires",
+      "paths": ["@api_src", "apps/**/*.sql"], "exclude": ["@tests"],
+      "when": "(?i)\"?reserved\"?\\s*=\\s*\"?reserved\"?\\s*\\+",
+      "requires": "(?i)\"?reserved\"?\\s*\\+\\s*[:$@\\w.()]+\\s*<=\\s*\"?capacity\"?",
+      "message": "Capacity is reserved by one conditional UPDATE: `SET reserved = reserved + :n WHERE … AND reserved + :n <= capacity`. 0 rows updated means the cook is full.",
+      "source": {"doc": "docs/05-adr/0007-hard-capacity-cap-in-db.md", "quote": "reserve via a single conditional UPDATE"}
+    },
+    {
+      "id": "CAPACITY-NO-APP-MUTATION", "severity": "block",
+      "paths": ["@api_src"], "exclude": ["@tests"],
+      "pattern": "\\.increment\\(\\s*[^)]*['\"]reserved['\"]|\\.reserved\\s*(?:\\+=|\\+\\+|=\\s*[\\w.]+\\.reserved\\s*\\+)",
+      "message": "Never change `reserved` in application code: it bypasses the atomic conditional UPDATE.",
+      "source": {"doc": "docs/02-architecture/be-architecture.md", "quote": "Reservation is one atomic statement, so concurrent assignments cannot oversell"}
+    },
+    {
+      "id": "CAPACITY-NO-APP-CHECK", "severity": "block",
+      "paths": ["apps/api/src/modules/fulfilment/**/*.ts"], "exclude": ["@tests"],
+      "pattern": "\\.reserved\\b[^;\\n]*?[<>]=?[^;\\n]*?\\.capacity\\b|\\.capacity\\b[^;\\n]*?[<>]=?[^;\\n]*?\\.reserved\\b|\\.capacity\\s*-\\s*[\\w.]+\\.reserved",
+      "message": "Assignment must not check capacity in app code and then write. Rely on the conditional UPDATE's row count.",
+      "source": {"doc": "docs/05-adr/0007-hard-capacity-cap-in-db.md", "quote": "Application-level locks: error-prone."}
+    },
+    {
+      "id": "CAPACITY-CHECK-CONSTRAINT", "severity": "block", "kind": "file_requires",
+      "paths": ["@migrations"],
+      "when": "(?i)create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?\"?cook_day_capacity\"?|name\\s*:\\s*['\"]cook_day_capacity['\"]",
+      "requires": "(?i)\"?reserved\"?\\s*<=\\s*\"?capacity\"?",
+      "message": "cook_day_capacity must be created with CHECK (reserved <= capacity).",
+      "source": {"doc": "docs/02-architecture/be-architecture.md", "quote": "`CHECK (reserved <= capacity)`"}
+    },
+    {
+      "id": "CAPACITY-KEEP-CONSTRAINT", "severity": "block",
+      "paths": ["@migrations", "apps/**/*.sql"],
+      "pattern": "(?i)cook_day_capacity[^;]*drop\\s+constraint|drop\\s+constraint[^;]*(?:reserved|capacity)|dropCheckConstraint\\([^)]*cook_day_capacity",
+      "message": "The capacity CHECK constraint must never be dropped.",
+      "source": {"doc": "docs/05-adr/0007-hard-capacity-cap-in-db.md", "quote": "Overload is impossible by construction, even under concurrency."}
+    },
+    {
+      "id": "JOBS-KEYED", "severity": "warn", "kind": "file_requires",
+      "paths": ["apps/api/src/**/jobs/**/*.ts", "apps/api/src/worker.ts"], "exclude": ["@tests"],
+      "when": "\\.(?:send|sendAfter|sendThrottled|sendDebounced|schedule|insert)\\s*\\(",
+      "requires": "(?i)singletonKey|idempoten|serviceDate|service_date",
+      "message": "pg-boss jobs must be idempotent and keyed by (job, service_date, scope), e.g. with singletonKey.",
+      "source": {"doc": "docs/02-architecture/be-architecture.md", "quote": "All jobs are idempotent (safe to re-run) and keyed by `(job, service_date, scope)`."}
+    },
+    {
+      "id": "API-CROSS-MODULE-IMPORT", "severity": "block", "kind": "cross_module_import",
+      "paths": ["@api_src"], "exclude": ["@tests", "apps/api/src/db/**"],
+      "message": "Modules talk only through another module's index.ts. Never import its entities, repositories, services or jobs directly.",
+      "source": {"doc": "docs/02-architecture/be-architecture.md", "quote": "Modules never import another module's entities or repositories."}
+    },
+    {
+      "id": "API-THIN-CONTROLLERS", "severity": "block",
+      "paths": ["apps/api/src/**/*.controller.ts", "apps/api/src/**/*.routes.ts"],
+      "pattern": "from\\s+['\"][^'\"]*/(?:entities|repositories)(?:/|['\"])|\\b(?:getRepository|createQueryBuilder|AppDataSource|EntityManager)\\b|\\bdataSource\\.|\\.manager\\.",
+      "message": "Controllers and routes stay thin: parse with zod, call the service, map the result. No data access here.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "controllers stay thin; **business rules live in services**"}
+    },
+    {
+      "id": "API-TYPED-ERRORS", "severity": "block",
+      "paths": ["apps/api/src/modules/**/*.ts"], "exclude": ["@tests"],
+      "pattern": "\\bthrow\\s+new\\s+(?:Error|TypeError|RangeError)\\s*\\(|\\bres\\.status\\(\\s*[45]\\d\\d\\s*\\)",
+      "message": "Throw typed AppError subclasses with stable codes; the error middleware maps them to RFC 7807.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "throw typed `AppError` subclasses with stable codes"}
+    },
+    {
+      "id": "API-RBAC-ROUTES", "severity": "block", "kind": "file_requires",
+      "paths": ["apps/api/src/**/*.routes.ts"], "exclude": ["@tests"],
+      "when": "\\bRouter\\s*\\(",
+      "requires": "(?i)requireRoles?\\b|\\brbac\\b|\\bauthorize\\b|requirePermission",
+      "message": "Every route group applies RBAC middleware (requireRole / rbac / authorize).",
+      "source": {"doc": "docs/02-architecture/be-architecture.md", "quote": "RBAC middleware per route group."}
+    },
+    {
+      "id": "API-MONEY-IDEMPOTENCY", "severity": "block",
+      "paths": ["apps/api/src/**/*.routes.ts"],
+      "pattern": "(?i)\\.(?:post|put|patch)\\s*\\(\\s*['\"][^'\"]*(?:pay|refund|payout|compensat|wallet|top-?up|charge|settle|journal|credit|checkout)[^'\"]*['\"]",
+      "unless": "(?i)idempoten",
+      "message": "Money-moving endpoints require the Idempotency-Key middleware on the route.",
+      "source": {"doc": "docs/02-architecture/be-architecture.md", "quote": "`Idempotency-Key` header required on payment and money-moving endpoints."}
+    },
+    {
+      "id": "LOG-PINO-ONLY", "severity": "block",
+      "paths": ["@api_src"], "exclude": ["@tests"],
+      "pattern": "\\bconsole\\.(?:log|info|warn|error|debug|trace)\\s*\\(",
+      "message": "Log through pino (JSON, with request or job id), never console.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "Logging: pino, JSON, include request/job id"}
+    },
+    {
+      "id": "LOG-NO-PII", "severity": "block",
+      "paths": ["@src_ts"], "exclude": ["@tests"],
+      "pattern": "(?i)\\b(?:log|logger|req\\.log|this\\.log|this\\.logger|console)\\s*\\.\\s*(?:trace|debug|info|warn|error|fatal|log)\\s*\\([^\\n]*?(?<![\\w'\"`])(?:[\\w$]+\\.)?(?:otp|otpcode|password|passwd|accesstoken|access_token|refreshtoken|refresh_token|token|phone|phonenumber|phone_number|mobile|address|addressline1|address_line1|fulladdress)\\b\\s*[,}):]",
+      "unless": "(?i)mask|redact|last4|last_4|hash",
+      "message": "Never log OTPs, tokens, full phone numbers or addresses. Log ids or masked values.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "never log OTPs, tokens, full phone/address"}
+    },
+    {
+      "id": "WEB-CROSS-PORTAL-IMPORT", "severity": "block", "kind": "cross_portal_import",
+      "paths": ["@web_src"], "exclude": ["@tests"],
+      "message": "Portals never import each other, and shared/ never imports a portal. Move shared code to shared/.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "**no imports between portals**"}
+    },
+    {
+      "id": "WEB-NO-ADHOC-FETCH", "severity": "block",
+      "paths": ["@web_src"], "exclude": ["apps/web/src/shared/api/**", "**/sw.ts", "**/service-worker*", "@tests"],
+      "pattern": "(?<![\\w.])fetch\\s*\\(|\\bwindow\\.fetch\\b|\\baxios\\b|new\\s+XMLHttpRequest",
+      "message": "Server data comes only from the generated API client + TanStack Query.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "Server data only via the generated API client + TanStack Query; no ad-hoc `fetch`."}
+    },
+    {
+      "id": "WEB-ZUSTAND-SCOPE", "severity": "warn",
+      "paths": ["@web_src"], "exclude": ["apps/web/src/app/**", "apps/web/src/shared/lib/**", "@tests"],
+      "pattern": "from\\s+['\"]zustand",
+      "message": "Zustand holds only auth/session and UI preferences, never server data.",
+      "source": {"doc": "docs/02-architecture/fe-architecture.md", "quote": "a tiny store (Zustand) only for auth/session and UI preferences."}
+    },
+    {
+      "id": "WEB-RIDER-OUTBOX", "severity": "block",
+      "paths": ["apps/web/src/portals/rider/**/*.ts", "apps/web/src/portals/rider/**/*.tsx"], "exclude": ["**/outbox/**", "@tests"],
+      "pattern": "\\buseMutation\\s*\\(",
+      "message": "Rider actions are written to the Dexie outbox with a client event_id and synced via POST /rider/events:sync, never sent as direct mutations.",
+      "source": {"doc": "docs/02-architecture/fe-architecture.md", "quote": "Every action (picked up, delivered, box returned, problem) is written to an **IndexedDB outbox** (Dexie)"}
+    },
+    {
+      "id": "WEB-TOKENS-ONLY", "severity": "block",
+      "paths": ["@web_src", "@web_css"], "exclude": ["@tokens", "@tests"],
+      "pattern": "(?<![\\w&/])#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\\b(?![-\\w])|\\b(?:rgba?|hsla?)\\(\\s*\\d|\\b[a-z][a-z0-9-]*-\\[(?:#|\\d|rgb|hsl|calc)",
+      "message": "Use design tokens via Tailwind classes only: no hex/rgb colours and no arbitrary `-[…]` sizes. Tokens are in docs/03-ux/design-system.md.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "Styling: Tailwind with design tokens only; no magic colours or sizes."}
+    },
+    {
+      "id": "WEB-INLINE-STYLE", "severity": "warn",
+      "paths": ["apps/web/src/**/*.tsx"], "exclude": ["@tests"],
+      "pattern": "style=\\{\\{",
+      "message": "Prefer Tailwind token classes over inline styles.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "Styling: Tailwind with design tokens only; no magic colours or sizes."}
+    },
+    {
+      "id": "WEB-I18N-ONLY", "severity": "block",
+      "paths": ["apps/web/src/**/*.tsx"], "exclude": ["@tests"],
+      "pattern": "<[A-Za-z][\\w.]*(?:\\s[^<>]*)?>\\s*[A-Za-z][^<>{}\\n]*</|\\b(?:aria-label|placeholder|title|alt)\\s*=\\s*[\"'](?![a-z0-9_]+(?:\\.[a-z0-9_-]+)+[\"'])[^\"']*[A-Za-z][^\"']*[\"']",
+      "message": "All user-facing strings go through i18n keys (t('…')), including aria-labels, placeholders and alt text.",
+      "source": {"doc": "docs/04-engineering/coding-standards.md", "quote": "Strings via i18n keys; money/dates via shared helpers."}
+    },
+    {
+      "id": "POLICY-NO-HARDCODE", "severity": "block",
+      "paths": ["@src_ts"], "exclude": ["@tests", "@policy_defaults"],
+      "pattern": "(?i)\\b\\w*(?:commission|cut_?off|trial|compensation|referral|deposit|loss_?charge|payout_?day)\\w*\\s*(?::\\s*[A-Za-z<>\\[\\]| ]+?)?\\s*[:=]\\s*['\"]?(?:[1-9]|0\\.\\d)",
+      "message": "Policy values (cutoff, commission %, trial, compensation, referral, box deposit) are open questions. Read them from the O-05 rules config. Defaults live only in a *policy-defaults* file, marked (assumed).",
+      "source": {"doc": "docs/01-product/principles.md", "quote": "Policies are configurable, not hard-coded."}
+    },
+    {
+      "id": "POLICY-DEFAULTS-MARKED", "severity": "block",
+      "paths": ["@policy_defaults"], "exclude": ["@tests"],
+      "pattern": "[:=]\\s*['\"]?(?:[1-9]|0\\.\\d)",
+      "unless": "\\(assumed\\)|\\(decided\\b",
+      "message": "Every default policy value carries a `// (assumed)` comment on its line until docs/01-product/scope.md records the decision; then mark it `(decided: <doc>)`.",
+      "source": {"doc": "docs/01-product/scope.md", "quote": "Items marked **(assumed)** were not said on the call and need confirmation."}
+    },
+    {
+      "id": "MIGRATION-DESTRUCTIVE", "severity": "ask", "segment": "migration_up",
+      "paths": ["@migrations"],
+      "pattern": "(?i)\\bdrop\\s+(?:table|column|constraint|index|type|schema)\\b|\\brename\\s+(?:column|to|constraint)\\b|\\balter\\s+column\\b[^;]*\\btype\\b|\\bset\\s+not\\s+null\\b|\\btruncate\\b|\\bdelete\\s+from\\b|queryRunner\\.(?:dropTable|dropColumns?|renameColumn|renameTable|changeColumns?|dropForeignKey|dropIndex|clearTable|dropCheckConstraint)\\(",
+      "message": "Destructive or locking change in a migration's up(). Migrations must be expand → migrate → contract and backward compatible with the previous release. Needs explicit user approval.",
+      "source": {"doc": "docs/04-engineering/definition-of-done.md", "quote": "Backward compatible with the previous release; no long table locks"}
+    },
+    {
+      "id": "MIGRATION-INDEX-LOCK", "severity": "warn", "segment": "migration_up",
+      "paths": ["@migrations"],
+      "pattern": "(?i)\\bcreate\\s+(?:unique\\s+)?index\\b(?![^;\\n]*concurrently)",
+      "message": "On an existing, populated table, create indexes CONCURRENTLY (in a non-transactional migration) to avoid long locks.",
+      "source": {"doc": "docs/04-engineering/definition-of-done.md", "quote": "Backward compatible with the previous release; no long table locks"}
+    }
+  ],
+
+  "zones": [
+    {"id": "money", "pattern": "apps/api/src/modules/(?:ledger|incidents)/|/payments?/|wallet|payout|refund|reconcil",
+     "text": "Money gate (ADR-0006, be-architecture § Ledger, DoD): integer paise; every journal ≥2 entries, debits = credits, unique idempotency_key; postings follow the be-architecture table exactly; skipped/failed meals never charged; closed periods reject postings; corrections are reversing journals. Tests: fast-check 'journals balance', duplicate-request idempotency test, reconciliation test. Needs 2 reviewers. Stop and ask before changing any posting rule."},
+    {"id": "capacity", "pattern": "apps/api/src/modules/fulfilment/|capacity|assign",
+     "text": "Capacity gate (ADR-0007, principle 1): reserve with one conditional UPDATE (0 rows = full, try next cook); reassign releases the old reservation in the same transaction; no eligible cook → FAILED, compensate, alert ops. Never push a cook past capacity. Tests: concurrency/property test that capacity is never exceeded. Needs 2 reviewers."},
+    {"id": "orders", "pattern": "apps/api/src/modules/orders/",
+     "text": "Order state (be-architecture § Order lifecycle): only the transitions in the state diagram, only via OrderStateMachine; each transition writes an append-only order_event (type, server time, client time, actor, payload) in the same transaction. meal_order stores price, commission, address and diet snapshots at generation."},
+    {"id": "offline", "pattern": "apps/web/src/portals/rider/|apps/api/src/modules/delivery/|events.sync",
+     "text": "Offline gate (ADR-0008, DoD): Dexie outbox with client event_id (uuid); POST /rider/events:sync de-duplicates by event_id, stores client + server time, accepts late events, returns per-event status; UI shows Saved on phone → Synced / Failed – tap to retry; API backward compatible ≥2 releases. Test network off, flaky, duplicate and late sync."},
+    {"id": "jobs", "pattern": "/jobs/|worker\\.ts",
+     "text": "Jobs gate (ADR-0005, DoD): pg-boss only; idempotent and keyed by (job, service_date, scope); alerts ops on failure; runnable manually by ops/dev."},
+    {"id": "migrations", "pattern": "apps/api/src/db/migrations/",
+     "text": "Migration gate (DoD, release-strategy): schema only via migrations; expand → migrate → contract across releases; backward compatible with the previous release; no long table locks; snake_case columns, UUID PKs, indexes for queried columns. Needs 2 reviewers."},
+    {"id": "auth", "pattern": "apps/api/src/modules/identity/|\\.routes\\.ts$|/auth/|rbac",
+     "text": "Auth gate (ADR-0010, be-architecture): phone OTP (rate-limited) for customer/cook/rider; email + password + MFA for ops/finance (assumed); short-lived JWT + rotating refresh token in httpOnly cookie; RBAC on every route group, tested per role. Never log OTPs or tokens. Needs 2 reviewers. Stop and ask before changing permissions."},
+    {"id": "ui", "pattern": "apps/web/src/portals/",
+     "text": "UI gate (design-system, fe-architecture): every screen has loading, empty, error (and offline for rider) states; tokens only; tap targets 48 px rider/cook, 40 px ops; WCAG 2.1 AA; colour never the only signal; allergen tags high-contrast on customer, cook and rider screens; strings via i18n; money/time via shared helpers; cite screen IDs (C1…, K1…, R1…, O1…, F1…)."}
+  ]
+}

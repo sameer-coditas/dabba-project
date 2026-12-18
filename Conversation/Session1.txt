@@ -1,0 +1,369 @@
+CONVERSATION EXPORT
+Exported: 2026-12-18
+Topic: Dabba docs set, then the module-docs, builder and ux-review skills
+
+Notes:
+- Includes your messages and my replies as written.
+- Tool calls, tool output and system messages are left out; where files were created they are named in [brackets].
+- Generated files are in the outputs folder (WorkLab.zip, module-docs.skill, module-docs-claude-code.zip, builder-claude-code.zip, ux-review-claude-code.zip) and are not reprinted here.
+
+================================================================
+USER
+================================================================
+[Attached: Dabba_discovery_call.docx]
+
+This is the call transcript of a F&B app and based on this transcript help me layout the problem and create a requirement, prduct vision, architecture, this is going to be the web app for now with node, express, postgress with type orm, frontned with react + typedcript. Create below based on the trasnscript.
+
+01 - Product
+* Vision
+* principles
+* sope
+* roadmap
+
+02 - Architecture
+* BE arch
+* FE Arch
+* System Arch
+
+03 - UX
+* Ux flow
+* design system
+* screen-specs
+
+04 - Engineering
+* Definition of Done
+* Development life cycle
+* Release strategy
+* Coding standards
+* Branching Strategy
+* PR guidelines
+
+05 - Adr (Architecture Decision Records)
+
+Each will have it's own README.md
+
+================================================================
+CLAUDE
+================================================================
+I'll read the call transcript first, then build the documentation set from it.
+
+[Read the transcript]
+
+I've read the transcript. The call ended early, so some details are ambiguous (for example "15 cooks" vs Rahul's "fifty"). I'll flag these as open questions in the docs. I'll write the five sections now.
+
+[Created 01-product, 02-architecture, 03-ux, 04-engineering and 05-adr (README.md in each, plus 11 ADR files)]
+
+Packaging the docs and checking the ADR formatting before I hand them over.
+
+[Created dabba-docs.zip]
+
+The Dabba docs are ready as five folders, each with its own README.md, in `dabba-docs.zip`. The ADR folder also holds 11 individual ADR files, which only the zip includes.
+
+- 01-product: the problem by stakeholder, vision, 10 ranked principles, requirements with IDs mapped to roadmap phases, and a phased roadmap with exit criteria and success metrics.
+- 02-architecture: a modular monolith on Node, Express, PostgreSQL and TypeORM, plus one React app with four role-based portals. It covers the order state machine, a capacity cap enforced in the database, the double-entry ledger, background jobs and the offline-first rider app.
+- 03-ux: six flow diagrams, design tokens and components, and screen specs (about 40) for the customer, cook, rider, ops and finance surfaces.
+- 04-engineering: Definition of Done, lifecycle, release strategy, coding standards, trunk-based branching and PR guidelines with a template.
+- 05-adr: an index and template, plus 11 ADRs. Only ADR-0001 (your stack) is marked Accepted; the other ten are Proposed for you to confirm.
+
+Things to check, since the call ended early and was auto-transcribed:
+- Scale conflict: Aniruddha said 15 cooks and 2,000 subscribers, then Rahul said "fifty". 2,000 subscribers over 15 cooks looks too high, so I designed for 50 or more.
+- Open policy questions: cutoff time, who pays when a cook has already bought ingredients, commission %, compensation amounts, referral reward and the delivery deadline were never settled. Product section 7 lists them for the next call.
+- My assumptions: lunch only, charging on delivery from a prepaid wallet, phone-OTP login, GitHub for CI, and Hindi/Marathi readiness. They are marked "(assumed)" in the docs.
+- Deploy windows: the release times are placeholders until the cutoff is decided.
+
+================================================================
+USER
+================================================================
+create a folder in root_directory/WorkLab/Dabba and put all of these in their
+
+================================================================
+CLAUDE
+================================================================
+[Moved the docs into WorkLab/Dabba and created WorkLab.zip]
+
+I've put everything under `WorkLab/Dabba/` and packaged it as WorkLab.zip. Unzip it into your root directory and the five folders (`01-product` through `05-adr`) will sit inside `WorkLab/Dabba/`. I can't write to your machine directly, so the zip is how it gets there. The earlier `dabba-docs` copy and zip are gone, so this is the only version.
+
+================================================================
+USER
+================================================================
+[Attached: excerpt_from_previous_claude_message.txt, the folder and document list from the first request]
+
+these each folders have dcouments, let's say Product will have vision.md, principles.md etc, update likewise and share
+
+================================================================
+CLAUDE
+================================================================
+[Split each README into one document per topic and rewrote the READMEs as indexes; re-created WorkLab.zip]
+
+Each folder under `WorkLab/Dabba/` now has one document per topic, and the README in each folder is now a short index linking to them. The updated WorkLab.zip has the same layout as before.
+
+- 01-product: vision.md, principles.md, scope.md, roadmap.md
+- 02-architecture: system-architecture.md, be-architecture.md, fe-architecture.md
+- 03-ux: ux-flow.md, design-system.md, screen-specs.md
+- 04-engineering: definition-of-done.md, development-lifecycle.md, release-strategy.md, coding-standards.md, branching-strategy.md, pr-guidelines.md
+- 05-adr: unchanged (README index plus the 11 ADR files)
+
+Some content moved where you might not expect it:
+- vision.md also holds the problem statement.
+- scope.md holds the users, the requirements, the out-of-scope list and the open questions from the call.
+- system-architecture.md also holds the architecture drivers.
+
+The content itself is unchanged. I only fixed the cross-references, for example "see section 7" now points to the open questions in scope.md.
+
+================================================================
+USER
+================================================================
+/skill-creator
+
+================================================================
+CLAUDE
+================================================================
+Loading the skill-creator instructions so I can help you build a skill.
+
+[Read the skill-creator instructions]
+
+I can help with that. Which skill do you want to make?
+
+The most obvious candidate from this conversation is a skill that turns a discovery-call transcript into a full project doc set. Each topic would get its own file in numbered folders: product, architecture, UX, engineering and ADRs. It would also pull out the open questions and mark assumptions. That's what we just did for Dabba, and a skill would let you repeat it for future projects.
+
+If you meant that one, it would help to know:
+1. Should the folder layout and file names stay exactly as in the Dabba set?
+2. Should it assume the same stack (Node, Express, PostgreSQL with TypeORM, React with TypeScript) every time, or ask for the stack first?
+
+If you had a different skill in mind, tell me what it should do and when it should trigger.
+
+================================================================
+USER
+================================================================
+a skill that will collate the docs which will use it to create  module which will have
+0 - Specs.md - related to that module
+1- test-cases.md - teste cases for the modul
+3 - Design.html - design.html file for the designs
+4 - plan.md - a claude code supported plan which will serve as the development guide for agents
+5 - status.md - if a module has multiple tasks, the entry and latest status of each tasks by agent
+
+the skill will be take all 5 as an argument (like /skill_name spec - this will build/update the spec.md) build the each file or it will be simple /skill_name which will update entier folder docs with latest information.
+
+================================================================
+CLAUDE
+================================================================
+[Wrote the skill files and tried to package them]
+
+The description has `<module>` in it, which the validator rejects. I'll remove the angle brackets and re-package.
+
+[Fixed the description and created module-docs.skill]
+
+I've built the skill, called `module-docs`, and sent it as the `module-docs.skill` file; I haven't tested it on a real module yet. You can download it and, if your org allows, save it as a skill from the file card.
+
+Usage
+- `/module-docs subscriptions` builds or updates all five files in order.
+- `/module-docs subscriptions spec` (or `tests`, `design`, `plan`, `status`) does one file.
+- `/module-docs subscriptions status T-03 in-review "PR #12"` lets an agent update a single task.
+
+What each file is
+- 0-specs.md: requirements with the project's own IDs, acceptance criteria, business rules, data model, API, UX references, ADR links and open questions.
+- 1-test-cases.md: test cases with a matrix tracing each one back to an acceptance criterion, plus the extra cases the Definition of Done calls for.
+- 2-design.html: one self-contained file with the module's screens, a state switcher (loading, empty, error, offline) and annotations naming requirement IDs. Colours and sizes come from the design-system tokens.
+- 3-plan.md: what to read first, constraints from the coding standards, an agent protocol, and tasks that each fit one PR with dependencies, acceptance criteria, tests, verify commands and branch names.
+- 4-status.md: a row per task with its latest status and agent, plus an append-only log of every change.
+
+How it behaves
+- Where it reads from: it collates your existing 01-product to 05-adr docs and doesn't invent requirements. Unknowns go to open questions.
+- Re-running: IDs are never renumbered, a "Notes (manual)" section is left alone, and each run adds a change-log entry.
+- Progress: it won't mark a task done without evidence such as a merged PR.
+
+Choices I made that you can change
+- File names: you numbered them 0, 1, 3, 4, 5, so I read the skipped 2 as a typo and used 0-specs.md through 4-status.md.
+- Folder location: each module lives in modules/<module>/ under the docs root (the folder containing 01-product).
+- Default command: a bare /module-docs runs the whole chain for one module and asks which one if it isn't clear.
+
+Next step: I can try it on one Dabba module, for example subscriptions, so you can judge the output before relying on it.
+
+================================================================
+USER
+================================================================
+/module-docs subscriptions why it is this big, can we make it only /module-docs?
+
+================================================================
+CLAUDE
+================================================================
+I'm reading "this big" as the command having too many parts, so I'm making the module name optional.
+
+[Made the module name optional and re-packaged module-docs.skill]
+
+Yes, `/module-docs` alone now works, and I've repackaged the skill (`module-docs.skill`). I wasn't sure what "this big" meant, so I took it to mean the command had too many parts. If you meant the generated files are too long, tell me and I'll slim them.
+
+With no module name, it picks the module like this:
+1. If you're inside a module folder, or one was just discussed, it uses that module.
+2. Otherwise it refreshes every module that already exists under modules/.
+3. If no module exists yet, it asks once which to create and suggests names from the architecture doc.
+
+You only need to type a name when creating a new module, as in `/module-docs subscriptions`. Targets like `spec` or `plan` are optional narrowing, and the module is no longer required for them.
+
+I haven't run it on subscriptions yet, since this is the packaged skill rather than an installed one. Tell me if you want me to run it on that module so you can see the output.
+
+================================================================
+USER
+================================================================
+no you were right, it should have module name, revert it to previous version.
+
+================================================================
+CLAUDE
+================================================================
+[Restored the original invocation section and re-packaged module-docs.skill]
+
+I've reverted the invocation to the earlier version and repackaged `module-docs.skill`. It's `/module-docs [module] [target]` again, and the module name is back to being the normal way to say which module you mean. If you leave it out, the skill falls back to the module folder you're in or the one being discussed, and asks if that's unclear. Nothing else in the skill changed.
+
+================================================================
+USER
+================================================================
+the skill is not recongnized by claude, add name, description and hooks (create hook if current session takes more than 50% of context window start a new session).
+
+================================================================
+CLAUDE
+================================================================
+The frontmatter already has a name and description, so I'll check why it isn't being picked up and test the validation rules before adding the hook.
+
+[Checked the frontmatter and the validator's allowed keys]
+
+The frontmatter is valid and already has `name` and `description`. The real problem is almost certainly packaging. A `.skill` file is a zip that Claude Code doesn't load on its own; it needs the unzipped folder in `.claude/skills/module-docs/`. The `.skill` validator also rejects `hooks`, so I'll build a Claude Code version separately.
+
+[Built the Claude Code version with the hook, tested the hook on fake transcripts, created module-docs-claude-code.zip]
+
+I've built a Claude Code version of the skill with the hook, as `module-docs-claude-code.zip`. I tested the hook script on fake transcripts, but I couldn't run it inside Claude Code here, so please check it there.
+
+Why it wasn't recognized: The name and description were already in the file, so the problem was almost certainly how it was installed. Claude Code doesn't read a `.skill` file. It needs the unzipped folder at `.claude/skills/module-docs/SKILL.md` in your project, or `~/.claude/skills/module-docs/` for all projects. Unzip the new zip into `.claude/skills/` and restart Claude Code. Typing `/module-docs` should then autocomplete.
+
+What changed in this version:
+- Frontmatter: it has a quoted `name` and `description` (safer YAML), an `argument-hint` and the hook.
+- Hook: a Stop hook, `scripts/context_guard.py`, runs after each turn and reads token usage from the session transcript. At 50% or more of the window it tells Claude to write a handoff into `4-status.md`: status, branch or PR, what's in progress, the exact next step, and blockers. It then asks you to start a new session. It reminds once per session.
+- Fake-transcript test: it stayed silent at 40%, fired at 55%, did not repeat in the same session, and did not loop.
+
+Limits:
+- No automatic new session: hooks can't open one themselves, so the hook only asks you to start one (`/clear` or a fresh `claude`). Because `4-status.md` carries the handoff, the new session resumes with `/module-docs <module> status`.
+- Project-level path: the hook command points to `$CLAUDE_PROJECT_DIR/.claude/skills/module-docs/scripts/`. If you install it personally under `~/.claude/skills/`, change that path in the frontmatter.
+- Window size: it assumes a 200k window and switches to 1M if usage exceeds 200k. Set `MODULE_DOCS_CONTEXT_WINDOW` or `MODULE_DOCS_CONTEXT_THRESHOLD` to change either.
+- claude.ai: the earlier `module-docs.skill` is still the one to use there, and it has no hook. Hooks only work in Claude Code.
+
+================================================================
+USER
+================================================================
+great it worked now.
+
+2nd skill would be to build upon on those plan.md we created, it will take module name, and start reading the plan and use all the information available in that module folder to build a feature end to end, FE and BE. also create a unit test cases following the test cases doc, and end of build run those test cases and report a summary
+
+skill name - builder
+
+example /builder auth
+
+Summary will have
+
+# Overview
+3-5 bulleted points about the the changes
+
+# FIles
+Numbered list of files changes
+
+# Assumptions
+If any
+
+# Blocker
+if any
+
+# Decisions taken
+Any decisions taken on your own without involving human
+
+# Test cases
+Total -
+Passed -
+Failed -
+
+================================================================
+CLAUDE
+================================================================
+I'll build `builder` the same way as the first skill: a Claude Code folder with the same context-guard hook.
+
+[Wrote the builder skill with the hook, tested the hook, created builder-claude-code.zip]
+
+The `builder` skill is ready as `builder-claude-code.zip`. I tested the context-guard hook on a fake transcript, but I haven't run the skill itself on real code. Unzip it into `.claude/skills/` and restart Claude Code, same as the first skill.
+
+Usage: `/builder auth` builds the module. `/builder auth T-03 T-04` builds only those tasks.
+
+What it does
+1. Reads the inputs: it reads `3-plan.md` and the other module docs in `modules/<module>/`, plus the standards and ADRs the plan names. It also checks the repo's existing conventions, and if there is no plan it tells you to run `/module-docs <module> plan` first.
+2. Builds in plan order: it takes tasks whose dependencies are done and builds backend and frontend, with screens from `2-design.html`, on a feature branch.
+3. Writes the unit tests: every unit-type case in `1-test-cases.md` becomes a test named with its ID, such as `TC-AUTH-004`.
+4. Tracks status: it marks each task in-progress in `4-status.md` when starting. When a task's tests pass it sets in-review and commits locally. It never pushes, opens PRs or marks a task done, since done needs a merged PR.
+5. Runs the tests: it runs the module's unit tests in both packages and takes the counts from machine-readable runner output.
+6. Replies with only your summary format: Overview, Files, Assumptions, Blocker, Decisions taken and Test cases (Total, Passed, Failed). Failed test IDs are listed under the counts.
+
+Rules I added
+- Decides itself, and records it: small reversible choices such as naming and layout go under Decisions taken.
+- Blocks instead of guessing: anything touching money, capacity, auth or permissions, destructive migrations, or that contradicts the spec becomes a Blocker. It moves on to independent tasks.
+- Stops after three failed attempts: after three real attempts at the same failure it marks the task blocked.
+- Doesn't touch the docs: it never edits the spec or plan, only `4-status.md`.
+- Reports unrun tests honestly: if tests can't run, for example no database, it says so as a Blocker rather than reporting them as passed.
+- Not automated: integration, e2e and manual cases aren't written. They are listed under Assumptions.
+
+It also has the context guard. At 50% context it commits finished work, records the next step in `4-status.md`, and asks you to start a new session and run `/builder <module>` again.
+
+================================================================
+USER
+================================================================
+a new ux-review skill, which will review the the UX created (design.html) in the modules folder. and create a ux-report.md with findings (if any) against the review cases. if failed, will say so in the report. A a meaninful sumary to the report.
+
+================================================================
+CLAUDE
+================================================================
+I'll build `ux-review` with a static-analysis helper, so the checks for contrast, labels, tap targets, states and external requests are measured and not eyeballed. I'll test the helper on a deliberately flawed design first.
+
+[Wrote the measuring script and tested it on a flawed sample design]
+
+The helper correctly flagged the planted defects: low contrast, an unlabelled input, a nameless icon button, an external font, browser storage, missing states, two primary buttons and lorem ipsum. I'm fixing one small `rgb()` parsing line and writing the review cases and the skill itself.
+
+[Wrote the review cases and SKILL.md, created ux-review-claude-code.zip]
+
+Let me remove the stray `__pycache__` folder from the zip.
+
+[Re-created ux-review-claude-code.zip]
+
+================================================================
+USER
+================================================================
+Continue
+
+================================================================
+CLAUDE
+================================================================
+The `ux-review` skill is ready as `ux-review-claude-code.zip`. Unzip it into `.claude/skills/` and restart Claude Code, same as the others. I tested the measuring script on a deliberately flawed sample design, but I haven't run the full skill on a real module yet.
+
+Usage: `/ux-review auth` reviews `modules/auth/2-design.html` and writes `ux-report.md` in the same folder, replacing any earlier report. If the design file is missing, it tells you to run `/module-docs auth design` first.
+
+How it reviews
+- Measurements: a helper script (`inspect_design.py`) measures the design file, so the facts aren't eyeballed:
+  - which states each screen shows and which requirement IDs it cites;
+  - contrast ratios in light and dark mode;
+  - tap target sizes;
+  - unlabeled inputs, nameless icon buttons and missing alt text;
+  - hard-coded colours, external requests and browser storage;
+  - lorem ipsum and similar placeholder text.
+- Judgement: the skill then reads the HTML against the spec, screen specs, design system and flows. It checks things the script can't, such as whether content matches the specs, whether flows are complete, and whether error messages help. It will not pass a case without evidence.
+- Review cases: 31 cases (UXR-01 to UXR-31) live in `references/review-cases.md`. They cover coverage against the spec, states, design-system conformance, accessibility, usability, content and self-containment. You didn't give me review cases, so I wrote these and you can edit that file to change them.
+
+Verdict rule
+- FAIL: any Blocker or Major case failed.
+- PASS WITH FINDINGS: only Minor cases failed.
+- PASS: no failures.
+- Blockers: the two Blocker cases are rider screens that don't show offline and sync status, and food screens where allergen information doesn't stand out.
+- Not verified: a case it couldn't check, such as real rendering at 360 px, is marked "Not verified" and never counts as a pass. If more than a quarter of cases can't be verified, the verdict is marked provisional.
+
+The report opens with the verdict in bold, so a failed design says so plainly. A short summary follows covering what was reviewed, what's strong, what matters most and the recommended next step, plus a counts table. After that come findings ordered by severity, each with case, location, evidence, user impact and a specific fix, then results for every case, a screen coverage table, and the scope and limits.
+
+Limits: the reviewer never edits the design or other docs. It renders screens only if a headless browser is available, and says so in the report when it doesn't. I left out the context-guard hook for this skill because a review is short-lived. I can add it if you want it on all your skills.
+
+If you want, I can run the chain on one module, for example `/module-docs subscriptions`, then `/builder`, then `/ux-review`, to check the three skills work together.
+
+================================================================
+USER
+================================================================
+export the conversation into .txt file
